@@ -1,4 +1,37 @@
-# FERRAMENTA DE VALIDAÇÃO AUTOMATIZADA DE INFRAESTRUTURA COMO CÓDIGO GERADA POR MODELOS DE LINGUAGEM SOB RESTRIÇÃO ORÇAMENTÁRIA
+# Validador de IaC gerada por LLM sob teto de custo
+
+> Projeto do estágio obrigatório do curso de Ciência da Computação: *Ferramenta de validação automatizada
+> de infraestrutura como código gerada por modelos de linguagem sob restrição orçamentária.*
+
+Uma LLM gera Terraform para Azure dentro de um orçamento mensal, e a ferramenta valida o resultado sozinha:
+sintaxe, plano de execução, custo estimado e segurança, **sem provisionar nada e sem credenciais do Azure**.
+
+**Stack:** Python · Terraform (azurerm) · Claude API · Infracost · Checkov · Trivy · Streamlit · SQLite · pytest
+
+## Como funciona
+
+![Fluxo de uma execução](resultados/diagramas/fluxo_pipeline.png)
+
+## Principais resultados
+
+Lote final com Claude Haiku 5.5: 3 prompts × 3 tetos (60%, 100% e 120% do custo da referência) × 3 repetições = 27 execuções.
+
+- Com realimentação de custo (prompt v3), **100% das configurações passaram no `terraform validate` e no plano
+  simulado**, contra 33% a 67% sem realimentação.
+- O v3 colocou **100% das execuções na faixa de 85% a 100% do teto**; os prompts sem realimentação ficaram entre 0% e 50%.
+- Nenhuma configuração válida passou do teto, e todas atenderam aos três requisitos essenciais.
+- A diferença entre o custo que a LLM declarou e o estimado pelo Infracost caiu de 5%–22% para cerca de 2% com realimentação.
+- Segurança é o ponto fraco: o Checkov reprovou de 41% a 51% dos checks em todas as condições.
+- O lote inteiro custou **US$ 0,56** em API, e 149 valores do banco foram conferidos com os arquivos brutos, sem divergência.
+
+![Uso do teto por execução](resultados/final/figuras/uso_do_teto.png)
+
+Com 3 repetições por condição, os resultados são descritivos. Tabelas completas em
+[`resultados/final/relatorio.md`](resultados/final/relatorio.md).
+
+---
+
+## O que a ferramenta valida
 
 Gera configurações Terraform para Microsoft Azure com uma LLM (Claude Haiku 5.5;
 Gemini como alternativa), sob um
